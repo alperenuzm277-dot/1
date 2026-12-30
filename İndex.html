@@ -32,18 +32,17 @@ button:disabled{opacity:.45;cursor:not-allowed}.slots{display:grid;grid-template
 </section>
 </main>
 <script>
-const BARBER_WA = "905459203036"; // Başına 90 koyarak kendi numaran
-const IBAN_INFO = "TR38 0001 2009 4080 0001 0290 75 · alperen uzman";
+const BARBER_WA = "905459203036";
 const $ = id => document.getElementById(id);
 const localDate = d => new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
 const today = localDate(new Date()); $("date").min = today; $("date").value = today;
 
 const PRESETS = {
-  1: ["16:30","17:00","17:30","18:00","21:30","22:00","22:30","23:00"], // Pzt
-  2: ["16:30","17:00","17:30","18:00","21:30","22:00","22:30","23:00"], // Sal
-  3: ["19:00","19:30","20:00","20:30","21:00","21:30"],                 // Çar
-  4: ["19:00","19:30","20:00","20:30","21:00","21:30"],                 // Per
-  0: ["23:00"]                                                          // Paz
+  1: ["16:30","17:00","17:30","18:00","21:30","22:00","22:30","23:00"],
+  2: ["16:30","17:00","17:30","18:00","21:30","22:00","22:30","23:00"],
+  3: ["19:00","19:30","20:00","20:30","21:00","21:30"],
+  4: ["19:00","19:30","20:00","20:30","21:00","21:30"],
+  0: ["23:00"]
 };
 let picked = "";
 
@@ -69,7 +68,6 @@ $("sendBtn").onclick = ()=>{
   const text = encodeURIComponent(
     `Merhaba, 14. Koğuş Berberhanesi için randevu talebim:\nTarih: ${$("date").value}\nSaat: ${picked}\nAd Soyad: ${name}\nTelefon: ${phone}`
   );
-  location.href = `https://wa.me/${905459203036}?text=${text}`
-// Kendi WhatsApp'ından müşteriye atacağın IBAN metni (kısayol/klavye metni olarak kaydet):
-// Merhaba, randevu ödemesi için IBAN: ${TR38 0001 2009 4080 0001 0290 75}
+  location.href = `https://wa.me/${BARBER_WA}?text=${text}`;
+};
 </script></body></html>

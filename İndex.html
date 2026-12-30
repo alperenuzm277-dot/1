@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111111">
+<title>14. Koğuş Berberhanesi | Randevu</title>
+<style>
+:root{--bg:#101010;--panel:#191919;--gold:#d5b36a;--muted:#aaa;--line:#333;--white:#f5f2eb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:680px;margin:auto;padding:24px 16px 60px}.brand{text-align:center;padding:24px 0 16px}.scissors{font-size:30px;color:var(--gold)}
+h1{font-size:clamp(28px,6vw,42px);letter-spacing:3px;margin:4px 0;color:var(--gold)}.sub{letter-spacing:4px;color:var(--gold);font-size:13px}.tag{color:var(--muted);font-size:12px;letter-spacing:2px;margin-top:8px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;margin:16px 0}
+label{display:block;font-size:13px;color:#c9c4b9;margin:12px 0 6px}input,select{width:100%;background:#101010;color:#fff;border:1px solid #444;border-radius:10px;padding:12px;font:inherit}
+button{width:100%;margin-top:16px;border:0;border-radius:10px;padding:13px 16px;background:var(--gold);color:#151515;font-weight:750;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}.slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin-top:10px}
+.slot{margin:0;padding:10px;background:#242424;color:#eee;border:1px solid #444;font-weight:600}.slot.selected{background:var(--gold);color:#111;border-color:var(--gold)}
+.muted{color:var(--muted);font-size:13px}.notice{margin-top:12px;padding:12px;border-radius:10px;background:#262218;color:#e8d7ad;font-size:14px}
+</style>
+</head>
+<body><main class="wrap">
+<header class="brand"><div class="scissors">✂</div><h1>14. KOĞUŞ</h1><div class="sub">BERBERHANESİ</div><div class="tag">KENDİNE ZAMAN AYIR.</div></header>
+
+<section class="card">
+  <p class="muted" style="margin-top:0">Tarih ve saat seç, WhatsApp üzerinden randevu talebini gönder. Onay ve IBAN bilgisini ben ileteyim.</p>
+  <label for="date">Tarih</label><input id="date" type="date">
+  <div id="hint" class="muted" style="margin-top:8px">Gün seç.</div>
+  <div id="slots" class="slots"></div>
+  <label for="name">Ad soyad</label><input id="name" maxlength="80" placeholder="Adınız soyadınız">
+  <label for="phone">Telefon</label><input id="phone" maxlength="24" placeholder="05xx xxx xx xx">
+  <button id="sendBtn" disabled>WhatsApp ile randevu iste</button>
+  <div id="msg" class="notice" style="display:none"></div>
+</section>
+</main>
+<script>
+const BARBER_WA = "905459203036"; // Başına 90 koyarak kendi numaran
+const IBAN_INFO = "TR38 0001 2009 4080 0001 0290 75 · alperen uzman";
+const $ = id => document.getElementById(id);
+const localDate = d => new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+const today = localDate(new Date()); $("date").min = today; $("date").value = today;
+
+const PRESETS = {
+  1: ["16:30","17:00","17:30","18:00","21:30","22:00","22:30","23:00"], // Pzt
+  2: ["16:30","17:00","17:30","18:00","21:30","22:00","22:30","23:00"], // Sal
+  3: ["19:00","19:30","20:00","20:30","21:00","21:30"],                 // Çar
+  4: ["19:00","19:30","20:00","20:30","21:00","21:30"],                 // Per
+  0: ["23:00"]                                                          // Paz
+};
+let picked = "";
+
+function renderSlots(){
+  picked = ""; $("sendBtn").disabled = true;
+  const v = $("date").value, box = $("slots"); box.innerHTML = "";
+  if(!v || v < today){ $("hint").textContent = "Geçerli bir tarih seç."; return; }
+  const day = new Date(v+"T12:00:00").getDay();
+  const list = PRESETS[day] || [];
+  if(!list.length){ $("hint").textContent = "Cuma ve Cumartesi kapalı."; return; }
+  $("hint").textContent = day===1||day===2 ? "Pzt/Sal: 18:30–21:30 arası kapalı. İstediğin saati seç." : "Müsait görünen saati seç.";
+  list.forEach(t=>{
+    const b = document.createElement("button"); b.type="button"; b.className="slot"; b.textContent=t;
+    b.onclick = ()=>{ box.querySelectorAll(".selected").forEach(x=>x.classList.remove("selected")); b.classList.add("selected"); picked=t; $("sendBtn").disabled=false; };
+    box.appendChild(b);
+  });
+}
+$("date").onchange = renderSlots; renderSlots();
+
+$("sendBtn").onclick = ()=>{
+  const name=$("name").value.trim(), phone=$("phone").value.trim();
+  if(name.length<2 || phone.replace(/\D/g,"").length<10){ $("msg").style.display="block"; $("msg").textContent="Ad soyad ve telefon gir."; return; }
+  const text = encodeURIComponent(
+    `Merhaba, 14. Koğuş Berberhanesi için randevu talebim:\nTarih: ${$("date").value}\nSaat: ${picked}\nAd Soyad: ${name}\nTelefon: ${phone}`
+  );
+  location.href = `https://wa.me/${905459203036}?text=${text}`
+// Kendi WhatsApp'ından müşteriye atacağın IBAN metni (kısayol/klavye metni olarak kaydet):
+// Merhaba, randevu ödemesi için IBAN: ${TR38 0001 2009 4080 0001 0290 75}
+</script></body></html>
